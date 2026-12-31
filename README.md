@@ -19,7 +19,7 @@ roda só no navegador, sem backend. Texturas, modelos e sons são gerados por c�
 - Bolinha vale 10 pontos e bola grande vale 50. Com a bola grande os fantasmas ficam azuis e valem 200, 400, 800 e 1600.
 - A cereja aparece três vezes por fase, embaixo da casa dos fantasmas, e vale de 100 a 5000.
 - São 10 fases em 5 labirintos, com túneis laterais. Vida extra a cada 10.000 pontos.
-- O mapa gira com o jogador: o que está à frente fica para cima.
+- O mapa é fixo e a seta amarela mostra para onde você vai. No celular e no tablet ele fica embaixo, ao lado do manche.
 
 O progresso fica salvo no navegador. Para liberar todas as fases e testar, abra a página com `?fases=todas`.
 

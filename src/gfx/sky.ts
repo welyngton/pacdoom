@@ -14,11 +14,11 @@ export class Sky extends THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial> 
       fog: false,
       uniforms: {
         top: { value: new THREE.Color() }, low: { value: new THREE.Color() }, cloud: { value: new THREE.Color() },
-        moon: { value: new THREE.Color() }, dir: { value: DISC }, time: { value: 0 },
+        moon: { value: new THREE.Color() }, dir: { value: DISC }, time: { value: 0 }, fogColor: { value: new THREE.Color() },
       },
       vertexShader: `varying vec3 vDir;
         void main() { vDir = position; gl_Position = projectionMatrix * vec4(mat3(modelViewMatrix) * position, 1.0); gl_Position.z = gl_Position.w; }`,
-      fragmentShader: `varying vec3 vDir; uniform vec3 top, low, cloud, moon, dir; uniform float time;
+      fragmentShader: `varying vec3 vDir; uniform vec3 top, low, cloud, moon, dir, fogColor; uniform float time;
         float h(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
         float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
           return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
@@ -41,6 +41,7 @@ export class Sky extends THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial> 
           float rim = fbm(p + warp * 1.6 + dir.xz * 0.12);
           vec3 lit = cloud * (0.16 + 0.75 * clamp((k - rim) * 5.0 + 0.35, 0.0, 1.0)) + moon * pow(m, 16.0) * 0.35;
           c = mix(c, lit, cover * 0.85);
+          c = mix(fogColor, c, smoothstep(-0.01, 0.16, d.y));
           gl_FragColor = vec4(c, 1.0);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
@@ -55,6 +56,7 @@ export class Sky extends THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial> 
     (u.top.value as THREE.Color).set(look.sky[0]);
     (u.low.value as THREE.Color).set(look.sky[1]);
     (u.cloud.value as THREE.Color).set(look.sky[2]);
+    (u.fogColor.value as THREE.Color).set(look.fog);
     (u.moon.value as THREE.Color).set(look.moon);
   }
 }

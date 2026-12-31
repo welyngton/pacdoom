@@ -2,7 +2,10 @@ import * as THREE from 'three';
 import type { Theme } from '../core/levels';
 import { clamp01, fbm, hash, mixn, smooth, voronoi, type CellInfo } from './noise';
 
-export const WALL_HEIGHT = 1.12;
+/** Altura do mundo que a textura de parede cobre; o muro usa só a parte de baixo dela. */
+export const TEXTURE_HEIGHT = 1.12;
+/** Muro baixo: cinco fiadas de tijolo, para a cabeça dos fantasmas aparecer por cima. */
+export const WALL_HEIGHT = (TEXTURE_HEIGHT * 5) / 12;
 
 /** O que cada ponto de uma superfície tem de físico. Cores em sRGB, de 0 a 1. */
 interface Texel { r: number; g: number; b: number; height: number; rough: number; metal: number; ao: number; er: number; eg: number; eb: number }
@@ -71,15 +74,15 @@ const tint = (o: Texel, c: Rgb, t: number): void => {
 const edge = (fx: number, fy: number, w: number, h: number): number => Math.min(Math.min(fx, 1 - fx) * w, Math.min(fy, 1 - fy) * h);
 const cell: CellInfo = { d1: 0, d2: 0, id: 0 };
 
-/** Paredes: a textura cobre duas casas de largura e a altura inteira do muro. */
+/** Paredes: a textura cobre duas casas de largura e TEXTURE_HEIGHT de altura. */
 const WALLS: Record<Theme, { relief: number; glows?: boolean; painter: Painter }> = {
   // Chapas de aço pintadas de azul-marinho, com parafusos, arranhões e ferrugem.
   tech: {
     relief: 0.02,
     painter: (u, v, o) => {
-      const x = u * 2, y = v * WALL_HEIGHT;
+      const x = u * 2, y = v * TEXTURE_HEIGHT;
       const col = Math.floor(x / 0.5), fx = x / 0.5 - col;
-      const rows = [0, 0.22, 0.62, 0.9, WALL_HEIGHT];
+      const rows = [0, 0.15, WALL_HEIGHT, 0.9, TEXTURE_HEIGHT];
       let row = 0;
       while (y >= rows[row + 1]) row++;
       const high = rows[row + 1] - rows[row], fy = (y - rows[row]) / high;
@@ -115,7 +118,7 @@ const WALLS: Record<Theme, { relief: number; glows?: boolean; painter: Painter }
       const rows = 12, row = Math.floor(v * rows), fy = v * rows - row;
       const shifted = u * 8 + (row % 2) * 0.5, col = Math.floor(shifted) % 8, fx = shifted - Math.floor(shifted);
       const wobble = (fbm(u, v, 40, 24, 3, 21) - 0.5) * 0.012;
-      const d = edge(fx, fy, 0.25, WALL_HEIGHT / rows) + wobble;
+      const d = edge(fx, fy, 0.25, TEXTURE_HEIGHT / rows) + wobble;
       const body = smooth(0.004, 0.014, d);
       const fine = fbm(u, v, 80, 48, 3, 22), stain = fbm(u, v, 5, 3, 5, 23), id = hash(col, row, 24);
       put(o, [0.3, 0.12, 0.08], [0.6, 0.3, 0.2], id * 0.7 + fine * 0.4, 0.75 + hash(col, row, 25) * 0.4);
@@ -135,8 +138,8 @@ const WALLS: Record<Theme, { relief: number; glows?: boolean; painter: Painter }
   marble: {
     relief: 0.012,
     painter: (u, v, o) => {
-      const row = Math.floor(v * 3), sx = u * 3 + (row % 2) * 0.5, col = Math.floor(sx) % 3;
-      const d = edge(sx - Math.floor(sx), v * 3 - row, 2 / 3, WALL_HEIGHT / 3);
+      const courses = 4.8, row = Math.floor(v * courses), sx = u * 3 + (row % 2) * 0.5, col = Math.floor(sx) % 3;
+      const d = edge(sx - Math.floor(sx), v * courses - row, 2 / 3, TEXTURE_HEIGHT / courses);
       const warp = fbm(u, v, 5, 3, 5, 31 + col + row * 3);
       const vein = 1 - smooth(0, 0.05, Math.abs(fbm(u + warp * 0.12, v + warp * 0.12, 4, 3, 5, 32) - 0.5));
       const thin = 1 - smooth(0, 0.022, Math.abs(fbm(u + warp * 0.2, v, 9, 6, 4, 33) - 0.48));
@@ -304,7 +307,7 @@ export function surfaces(theme: Theme, detail: 512 | 1024): Surfaces {
     });
     const w = WALLS[theme], f = FLOORS[theme];
     found = {
-      wall: make(paint(detail, detail / 2, 2, WALL_HEIGHT, w.relief, !!w.glows, w.painter)),
+      wall: make(paint(detail, detail / 2, 2, TEXTURE_HEIGHT, w.relief, !!w.glows, w.painter)),
       floor: make(paint(detail, detail, 2, 2, f.relief, !!f.glows, f.painter)),
     };
     cache.set(key, found);

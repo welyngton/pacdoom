@@ -37,16 +37,16 @@ export interface Popup { x: number; y: number; points: number; t: number }
 export const READY_SECONDS = 2.2;
 export const DYING_SECONDS = 1.9;
 export const FRIGHT_WARNING = 2;
-export const START_LIVES = 3;
+export const START_LIVES = 5;
 const EXTRA_LIFE = 10000;
 const CHERRY_SECONDS = 14;
-const TOUCH_DISTANCE = 0.6;
+const TOUCH_DISTANCE = 0.5;
 /** Tempo em que um toque no manche continua valendo até a próxima esquina. */
 const WANT_SECONDS = 1.1;
 /** Quem vira logo depois de passar da esquina ainda consegue entrar. */
 const LATE_TURN = 0.38;
-const TRUCE = [6, 6, 4, 4];
-const RELEASE = [0, 2, 7, 12];
+const TRUCE = [9, 8, 7, 6];
+const RELEASE = [0, 4, 12, 20];
 const CORNERS: [number, number][] = [[COLS - 2, -1], [1, -1], [COLS - 2, ROWS], [1, ROWS]];
 const SCAN: Dir[] = [0, 3, 2, 1];
 
@@ -365,7 +365,7 @@ export class Sim {
     // Trégua e perseguição se alternam; na quarta perseguição não há mais trégua.
     if (!this.scatter && this.wave >= TRUCE.length) return;
     this.waveTime += dt;
-    const truce = Math.max(1, TRUCE[this.wave] - this.level * 0.4);
+    const truce = Math.max(1, TRUCE[this.wave] - this.level * 0.3);
     if (this.waveTime < (this.scatter ? truce : this.def.chase)) return;
     this.waveTime = 0;
     if (this.scatter) this.wave++;

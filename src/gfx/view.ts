@@ -3,7 +3,7 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
-import { at, Cell, CHERRY, COLS, deltaX, ROWS } from '../core/mazes';
+import { CHERRY, COLS, deltaX } from '../core/mazes';
 import { DX, DY, DYING_SECONDS, type Sim } from '../core/sim';
 import { cherries, GHOST_COLORS, Pacman, Specter } from './actors';
 import { LOOKS, setAnisotropy, surfaces, type ThemeLook } from './materials';
@@ -11,7 +11,8 @@ import { Maze3D } from './maze3d';
 import { MOON, Sky } from './sky';
 
 const CAMERA_BACK = 0.98;
-const CAMERA_HEIGHT = 0.86;
+/** Acima dos muros: a câmera passa por cima deles sem precisar desviar. */
+const CAMERA_HEIGHT = 0.92;
 const SPARKS = 90;
 
 interface Tier { ratio: number; mirror: number; bloom: boolean; shadow: number }
@@ -54,7 +55,6 @@ export class View {
   private auto = true;
   private slow = 0;
   private frames = 0;
-  private back = CAMERA_BACK;
   private shake = 0;
   private w = 1;
   private h = 1;
@@ -197,14 +197,13 @@ export class View {
     this.maze = new Maze3D(sim.maze, look, s);
     this.scene.add(this.maze.group);
     this.light(look);
-    this.back = CAMERA_BACK;
   }
 
   private light(look: ThemeLook): void {
     this.sky.paint(look);
     this.moon.color.set(look.moon);
     this.moon.intensity = look.moonLight;
-    this.scene.fog = new THREE.FogExp2(look.fog, 0.085);
+    this.scene.fog = new THREE.FogExp2(look.fog, 0.095);
     // O próprio céu ilumina e se reflete em tudo.
     const pmrem = new THREE.PMREMGenerator(this.renderer), room = new THREE.Scene();
     room.add(this.sky);
@@ -258,28 +257,18 @@ export class View {
     return p + deltaX(p, x);
   }
 
-  private solid(x: number, z: number): boolean {
-    const cy = Math.floor(z);
-    return cy < 0 || cy >= ROWS || this.sim!.maze.cells[at(Math.floor(x), cy)] !== Cell.Floor;
-  }
-
   private aim(dt: number, clock: number, lookBack: boolean): void {
     const sim = this.sim!, yaw = sim.yaw + (lookBack ? Math.PI : 0);
     const dx = Math.sin(yaw), dz = -Math.cos(yaw), p = sim.playerPosition();
-    // A câmera fica atrás do jogador e encurta a distância antes de atravessar um muro.
-    let free = 0;
-    while (free < CAMERA_BACK && !this.solid(p.x - dx * (free + 0.16), p.y - dz * (free + 0.16))) free += 0.03;
-    this.back = free < this.back ? free : this.back + (free - this.back) * (1 - Math.exp(-dt * 9));
-    const close = 1 - this.back / CAMERA_BACK;
     const bob = sim.moving ? Math.sin(sim.walked * 5.4) * 0.006 : 0;
     this.shake = Math.max(0, this.shake - dt * 1.6);
     const s = this.shake * 0.03;
     const { camera } = this;
     camera.position.set(
-      p.x - dx * this.back + Math.sin(clock * 61) * s,
-      CAMERA_HEIGHT + close * 0.08 + Math.abs(bob) + Math.sin(clock * 73) * s,
-      p.y - dz * this.back);
-    camera.rotation.set(-0.235 - close * 0.35, -yaw, bob * 0.5, 'YXZ');
+      p.x - dx * CAMERA_BACK + Math.sin(clock * 61) * s,
+      CAMERA_HEIGHT + Math.abs(bob) + Math.sin(clock * 73) * s,
+      p.y - dz * CAMERA_BACK);
+    camera.rotation.set(-0.25, -yaw, bob * 0.5, 'YXZ');
     camera.updateMatrixWorld();
   }
 

@@ -24,14 +24,14 @@ const level = (
 
 /** A dificuldade sobe como no fliperama: fantasmas mais rápidos, tréguas e bolas grandes mais curtas. */
 export const LEVELS: LevelDef[] = [
-  level('HANGAR AZUL', 'COMA TODAS AS BOLINHAS', 0, 'tech', 3.3, 0.78, 9, 100, 18),
-  level('PORÃO DE TIJOLO', 'DOIS TÚNEIS DE CADA LADO', 1, 'brick', 3.4, 0.82, 8, 300, 20),
-  level('TEMPLO VERDE', 'CUIDADO COM AS ESQUINAS', 2, 'marble', 3.5, 0.85, 7, 500, 20),
-  level('GARGANTA', 'ELES ESTÃO MAIS RÁPIDOS', 3, 'flesh', 3.5, 0.86, 6.5, 700, 22),
-  level('PORTÃO DO INFERNO', 'METADE DO CAMINHO', 4, 'hell', 3.6, 0.88, 6, 1000, 24),
-  level('REATOR', 'O AZUL DURA POUCO', 0, 'tech', 3.7, 0.9, 5, 2000, 26),
-  level('CATACUMBAS', 'NÃO PARE DE ANDAR', 1, 'brick', 3.8, 0.92, 4.5, 2000, 30),
-  level('ALTAR PERDIDO', 'USE OS TÚNEIS', 2, 'marble', 3.9, 0.93, 4, 3000, 36),
-  level('ENTRANHAS', 'QUASE LÁ', 3, 'flesh', 4, 0.94, 3.5, 3000, 45),
-  level('ABISMO FINAL', 'SEM TRÉGUA', 4, 'hell', 4.1, 0.95, 3, 5000, 60),
+  level('HANGAR AZUL', 'COMA TODAS AS BOLINHAS', 0, 'tech', 3.2, 0.66, 11, 100, 14),
+  level('PORÃO DE TIJOLO', 'DOIS TÚNEIS DE CADA LADO', 1, 'brick', 3.2, 0.69, 10, 300, 15),
+  level('TEMPLO VERDE', 'CUIDADO COM AS ESQUINAS', 2, 'marble', 3.3, 0.72, 9.5, 500, 16),
+  level('GARGANTA', 'ELES ESTÃO MAIS RÁPIDOS', 3, 'flesh', 3.3, 0.75, 9, 700, 17),
+  level('PORTÃO DO INFERNO', 'METADE DO CAMINHO', 4, 'hell', 3.4, 0.77, 8.5, 1000, 18),
+  level('REATOR', 'O AZUL DURA POUCO', 0, 'tech', 3.5, 0.79, 8, 2000, 20),
+  level('CATACUMBAS', 'NÃO PARE DE ANDAR', 1, 'brick', 3.5, 0.81, 7.5, 2000, 22),
+  level('ALTAR PERDIDO', 'USE OS TÚNEIS', 2, 'marble', 3.6, 0.83, 7, 3000, 24),
+  level('ENTRANHAS', 'QUASE LÁ', 3, 'flesh', 3.6, 0.85, 6.5, 3000, 27),
+  level('ABISMO FINAL', 'SEM TRÉGUA', 4, 'hell', 3.7, 0.87, 6, 5000, 30),
 ];

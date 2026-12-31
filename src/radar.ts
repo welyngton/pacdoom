@@ -2,7 +2,7 @@ import { at, Cell, CHERRY, COLS, Food, ROWS } from './core/mazes';
 import type { Sim } from './core/sim';
 import { cssColor } from './gfx/view';
 
-/** Mapa do labirinto que gira com o jogador: o que está à frente fica sempre para cima. */
+/** Mapa fixo do labirinto; só a seta do jogador gira, mostrando para onde ele vai. */
 export class Radar {
   private readonly ctx: CanvasRenderingContext2D;
   private readonly walls = document.createElement('canvas');
@@ -50,7 +50,6 @@ export class Radar {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, size, size);
     ctx.translate(size / 2, size / 2);
-    ctx.rotate(-sim.yaw);
     ctx.translate((-COLS * cell) / 2, (-ROWS * cell) / 2);
     ctx.drawImage(this.walls, 0, 0);
     const dot = (x: number, y: number, r: number): void => {

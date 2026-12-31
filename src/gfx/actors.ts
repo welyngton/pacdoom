@@ -209,29 +209,11 @@ function shroud(): THREE.BufferGeometry {
   return g;
 }
 
-/** Chifre curvo que afina. */
-function horn(): THREE.BufferGeometry {
-  const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.075, 0.035, 0), new THREE.Vector3(0.062, 0.14, 0.02));
-  const g = new THREE.TubeGeometry(curve, 18, 0.028, 12, false), p = g.getAttribute('position');
-  const c = new THREE.Vector3(), v = new THREE.Vector3();
-  for (let j = 0; j <= 18; j++) {
-    curve.getPointAt(j / 18, c);
-    const k = (1 - (j / 18) ** 1.4) * (1 + 0.1 * Math.sin(j * 2.4));
-    for (let i = 0; i <= 12; i++) {
-      const n = j * 13 + i;
-      v.fromBufferAttribute(p, n).sub(c).multiplyScalar(k).add(c);
-      p.setXYZ(n, v.x, v.y, v.z);
-    }
-  }
-  g.computeVertexNormals();
-  return g;
-}
-
-const shroudGeometry = shroud(), hornGeometry = horn(), fang = new THREE.ConeGeometry(0.0125, 0.045, 10);
+const shroudGeometry = shroud();
 
 const BLUE = new THREE.Color(0x1028ff), WHITE = new THREE.Color(0xdfe6ff);
 
-/** Fantasma: tecido que ondula, borda acesa, olhos de vidro, presas e chifres. */
+/** Fantasma: tecido que ondula, borda acesa, olhos de vidro e boca aberta num lamento. */
 export class Specter {
   readonly root = new THREE.Group();
   readonly light: THREE.PointLight;
@@ -266,7 +248,6 @@ export class Specter {
           float facing = abs(dot(normalize(normal), normalize(vViewPosition)));
           totalEmissiveRadiance += rim * (0.07 + 1.5 * pow(1.0 - facing, 2.6));`);
     };
-    const bone = new THREE.MeshPhysicalMaterial({ color: 0xcdb892, roughness: 0.4, clearcoat: 0.3 });
     const void_ = new THREE.MeshStandardMaterial({ color: 0x080002, roughness: 0.25 });
     const lamp = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffd8b8, emissiveIntensity: 2.6 });
 
@@ -278,25 +259,15 @@ export class Specter {
       eye.rotation.set(0.06, side * 0.22, 0);
       this.eyes.add(eye);
       const brow = mesh(new THREE.CapsuleGeometry(0.017, 0.075, 4, 10), this.browMaterial(), side * 0.082, 0.522, 0.176);
-      brow.rotation.set(-0.35, 0, Math.PI / 2 + side * 0.5);
-      const h = mesh(hornGeometry, bone, side * 0.1, 0.585, 0);
-      h.scale.x = side;
-      this.fierce.add(brow, h);
+      brow.rotation.set(-0.35, 0, Math.PI / 2 + side * 0.28);
+      this.fierce.add(brow);
       const dot = mesh(eyeGeometry, lamp, side * 0.07, 0.47, 0.185);
       dot.scale.set(0.022, 0.028, 0.014);
       this.meek.add(dot);
     }
-    const maw = mesh(eyeGeometry, void_, 0, 0.345, 0.172);
-    maw.scale.set(0.095, 0.05, 0.05);
+    const maw = mesh(eyeGeometry, void_, 0, 0.342, 0.176);
+    maw.scale.set(0.05, 0.062, 0.05);
     this.fierce.add(maw);
-    for (let i = -2; i <= 2; i++) {
-      const up = mesh(fang, bone, i * 0.032, 0.372 - Math.abs(i) * 0.005, 0.218 - Math.abs(i) * 0.009);
-      up.rotation.x = Math.PI;
-      const down = mesh(fang, bone, i * 0.032 + 0.016, 0.318 + Math.abs(i) * 0.004, 0.216 - Math.abs(i) * 0.009);
-      down.scale.setScalar(0.8);
-      this.fierce.add(up);
-      if (i < 2) this.fierce.add(down);
-    }
     const zigzag = new THREE.CatmullRomCurve3(
       Array.from({ length: 9 }, (_, i) => new THREE.Vector3((i - 4) * 0.026, 0.335 + (i % 2) * 0.026, 0.212 - ((i - 4) / 4) ** 2 * 0.05)), false, 'catmullrom', 0.1);
     this.meek.add(mesh(new THREE.TubeGeometry(zigzag, 48, 0.0065, 6), lamp));

@@ -52,8 +52,11 @@ function layout(): void {
   document.body.classList.toggle('touch', touch);
   document.body.classList.toggle('panel', panel);
   const small = Math.min(w, h);
-  const stick = panel ? Math.min(w * 0.72, h * 0.32, 330) : Math.max(130, Math.min(small * 0.46, 260));
+  const stick = panel ? Math.min(w * 0.54, h * 0.32, 330) : Math.max(130, Math.min(small * 0.46, 260));
   document.documentElement.style.setProperty('--stick', `${Math.round(stick)}px`);
+  // No toque o mapa fica embaixo, do lado oposto ao manche.
+  const map = panel ? Math.min(w - stick - 30, stick, 270) : Math.min(stick * 0.86, 220);
+  document.documentElement.style.setProperty('--map', `${Math.round(map)}px`);
   document.documentElement.style.setProperty('--panel', panel ? `${Math.round(stick + 14)}px` : '0px');
   const box = $('scene').getBoundingClientRect();
   view.resize(Math.round(box.width), Math.round(box.height));

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LEVELS } from '../src/core/levels';
 import { at, buildMaze, Cell, CHERRY, COLS, Food, GATE, MAZE_COUNT, ROWS, START } from '../src/core/mazes';
-import { DX, DY, Sim, type Dir, type Stick } from '../src/core/sim';
+import { DX, DY, Sim, START_LIVES, type Dir, type Stick } from '../src/core/sim';
 
 const DT = 1 / 60;
 const run = (sim: Sim, seconds: number, stick: Stick = null): void => {
@@ -91,7 +91,7 @@ describe('regras', () => {
 
   it('encostar num fantasma custa uma vida e acaba no fim delas', () => {
     const sim = quiet();
-    for (let life = 2; life >= 0; life--) {
+    for (let life = START_LIVES - 1; life >= 0; life--) {
       Object.assign(sim.ghosts[0], { ...sim.player, mode: 'normal' });
       sim.step(DT, null);
       expect(sim.lives).toBe(life);

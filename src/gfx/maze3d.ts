@@ -2,10 +2,10 @@ import * as THREE from 'three';
 import { at, Cell, COLS, Food, ROWS, type Maze } from '../core/mazes';
 import { DX, DY } from '../core/sim';
 import type { ThemeLook, Surfaces } from './materials';
-import { WALL_HEIGHT } from './materials';
+import { TEXTURE_HEIGHT, WALL_HEIGHT } from './materials';
 
 /** Casas repetidas além de cada lado, para o túnel mostrar o outro lado do labirinto. */
-const APRON = 8;
+const APRON = 11;
 const LIGHT_RES = 12;
 const GATE_BARS = 7;
 
@@ -43,7 +43,7 @@ function wallLight(): THREE.DataTexture {
   for (let i = 0; i < h; i++) {
     const y = ((i + 0.5) / h) * WALL_HEIGHT;
     const glow = (c: number): number => 1 / (1 + (Math.abs(y - c) * 13) ** 2);
-    data[i * 4] = data[i * 4 + 1] = data[i * 4 + 2] = Math.min(255, (glow(LOW) * 0.8 + glow(HIGH) + 0.05) * 255);
+    data[i * 4] = data[i * 4 + 1] = data[i * 4 + 2] = Math.min(255, (glow(LOW) * 0.7 + glow(HIGH) * 0.8 + 0.04) * 255);
     data[i * 4 + 3] = 255;
   }
   const t = new THREE.DataTexture(data, 1, h, THREE.RGBAFormat);
@@ -53,7 +53,7 @@ function wallLight(): THREE.DataTexture {
   return t;
 }
 
-const LOW = 0.05, HIGH = 0.99;
+const LOW = 0.03, HIGH = WALL_HEIGHT;
 const glowMap = wallLight();
 
 export interface Uniform { value: unknown }
@@ -92,7 +92,11 @@ export class Maze3D {
     walls.castShadow = walls.receiveShadow = true;
     this.floor = new THREE.Mesh(this.floorGeometry(), this.floorMaterial);
     this.floor.receiveShadow = true;
-    this.group.add(walls, this.floor, this.tubes(), this.gate());
+    // Planície escura em volta, que some na névoa: os muros baixos deixam ver além do labirinto.
+    const plain = new THREE.Mesh(new THREE.PlaneGeometry(160, 160).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x14141a, roughness: 0.95 }));
+    plain.position.set(COLS / 2, -0.02, ROWS / 2);
+    this.garbage.push(plain.geometry, plain.material);
+    this.group.add(walls, this.floor, plain, this.tubes(), this.gate());
 
     const dot = new THREE.SphereGeometry(0.042, 12, 8), orb = new THREE.SphereGeometry(0.115, 24, 16);
     const gold = new THREE.MeshStandardMaterial({ color: 0xffc860, metalness: 0.9, roughness: 0.22, emissive: 0xff9a30, emissiveIntensity: 0.55 });
@@ -121,11 +125,12 @@ export class Maze3D {
     const pos: number[] = [], nor: number[] = [], uv: number[] = [], uv1: number[] = [], idx: number[] = [];
     this.each((x, y) => {
       if (solid(this.maze, x, y)) {
-        // Tampo, que só aparece nas sombras e de relance.
+        // Tampo do muro, bem à vista de quem olha por cima.
         const n = pos.length / 3;
         pos.push(x, WALL_HEIGHT, y, x + 1, WALL_HEIGHT, y, x + 1, WALL_HEIGHT, y + 1, x, WALL_HEIGHT, y + 1);
         for (let i = 0; i < 4; i++) { nor.push(0, 1, 0); uv1.push(0.5, 0.5); }
-        uv.push(0, 0, 0.5, 0, 0.5, 1, 0, 1);
+        const u = x / 2, v = -y / TEXTURE_HEIGHT;
+        uv.push(u, v, u + 0.5, v, u + 0.5, v - 1 / TEXTURE_HEIGHT, u, v - 1 / TEXTURE_HEIGHT);
         idx.push(n, n + 2, n + 1, n, n + 3, n + 2);
         return;
       }
@@ -138,7 +143,7 @@ export class Maze3D {
         for (const [s, t] of [[-0.5, 0], [0.5, 0], [0.5, 1], [-0.5, 1]]) {
           pos.push(cx + rx * s, t * WALL_HEIGHT, cz + rz * s);
           nor.push(nx, 0, nz);
-          uv.push((along + s) / 2, t * 0.998 + 0.001);
+          uv.push((along + s) / 2, (t * WALL_HEIGHT) / TEXTURE_HEIGHT);
           uv1.push(0.5, t);
         }
         idx.push(n, n + 1, n + 2, n, n + 2, n + 3);
@@ -197,10 +202,10 @@ export class Maze3D {
     const group = new THREE.Group();
     const steel = new THREE.MeshStandardMaterial({ color: 0x8a8f98, metalness: 1, roughness: 0.32 });
     const energy = new THREE.MeshStandardMaterial({ color: 0x100008, emissive: 0xff4fb0, emissiveIntensity: 3 });
-    const post = new THREE.BoxGeometry(1, 0.07, 0.1), bar = new THREE.CylinderGeometry(0.018, 0.018, 0.86, 8);
+    const post = new THREE.BoxGeometry(1, 0.07, 0.1), bar = new THREE.CylinderGeometry(0.016, 0.016, 0.36, 8);
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
       if (this.maze.cells[at(x, y)] !== Cell.Gate) continue;
-      for (const h of [0.04, 0.92]) {
+      for (const h of [0.035, WALL_HEIGHT - 0.035]) {
         const m = new THREE.Mesh(post, steel);
         m.position.set(x + 0.5, h, y + 0.12);
         m.castShadow = true;
@@ -208,7 +213,7 @@ export class Maze3D {
       }
       for (let i = 0; i < GATE_BARS; i++) {
         const m = new THREE.Mesh(bar, energy);
-        m.position.set(x + (i + 0.5) / GATE_BARS, 0.48, y + 0.12);
+        m.position.set(x + (i + 0.5) / GATE_BARS, WALL_HEIGHT / 2, y + 0.12);
         group.add(m);
       }
     }
